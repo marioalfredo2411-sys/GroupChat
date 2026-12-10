@@ -166,11 +166,17 @@ async function gh(method, path, body, keepalive){
   return data;
 }
 function friendly(e){
-  if(e.status === 401) return 'El token no es válido o venció. Créalo de nuevo en Configuración.';
-  if(e.status === 403) return 'GitHub rechazó la operación (permisos o límite de uso). Revisa que el token tenga "Contents: Read and write" en este repositorio.';
-  if(e.status === 404) return 'No se encontró el repositorio o el token no tiene acceso a él. Revisa usuario, repositorio y permisos en Configuración.';
+  const first = String(e.message || '').split('\n')[0].slice(0, 150);
+  const raw = first ? ` (GitHub dice: "${first}")` : '';
+  const repo = cfg ? cfg.repo : 'correcto';
+  if(e.status === 401) return 'El token no es válido o venció. Créalo de nuevo en Configuración.' + raw;
+  if(e.status === 403){
+    if(/rate limit|abuse|secondary/i.test(e.message || '')) return 'GitHub limitó temporalmente las solicitudes. Espera unos minutos; el editor reintenta solo.' + raw;
+    return `El token no tiene permiso para escribir. En GitHub abre el token y pon "Contents: Read and write" con el repositorio ${repo} seleccionado.` + raw;
+  }
+  if(e.status === 404) return 'No se encontró el repositorio o el token no tiene acceso a él. Revisa usuario, repositorio y permisos en Configuración.' + raw;
   if(e instanceof TypeError) return 'Sin conexión con GitHub.';
-  return e.message || String(e);
+  return (e.message || String(e));
 }
 function b64(s){ const bytes = new TextEncoder().encode(s); let bin = ''; for(let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); }
 function unb64(b){ const bin = atob(String(b).replace(/\s/g, '')); return new TextDecoder('utf-8').decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
@@ -338,6 +344,8 @@ async function saveCfg(){
   try{
     const r = await gh('GET', repoPath());
     if(r.permissions && r.permissions.push === false) throw Object.assign(new Error('El token solo puede leer este repositorio. Necesita "Contents: Read and write".'), { status: 0 });
+    m.textContent = 'Comprobando permiso de escritura…';
+    await ensureBranch();          // crea la rama si falta; si el token solo puede leer, falla aquí con un aviso claro
     ls.set(CFG_KEY, JSON.stringify({ owner: next.owner, repo: next.repo, branch: next.branch, folder: next.folder }));
     if($('c_remember').checked){ ls.set(TOKEN_KEY, next.token); ss.del(TOKEN_KEY); } else { ss.set(TOKEN_KEY, next.token); ls.del(TOKEN_KEY); }
     branchReady = false; cur = null; dirty = false; conflict = null; errMsg = ''; $('ta').value = ''; $('ta').disabled = true;
