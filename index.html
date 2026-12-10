@@ -7,7 +7,7 @@
 <style>
   :root{
     --desk:#008080; --face:#c0c0c0; --hi:#ffffff; --lo:#808080; --dark:#404040;
-    --title:#000080; --text:#000; --log:#fff; --sys:#7a7a7a;
+    --title:#000080; --text:#000; --log:#fff; --sys:#7a7a7a; --on:#006400;
     --ui:Tahoma,"MS Sans Serif",Verdana,sans-serif;
     --mono:"Courier New",Courier,monospace;
   }
@@ -17,33 +17,38 @@
   .win{background:var(--face);border:2px solid;border-color:var(--hi) var(--dark) var(--dark) var(--hi);box-shadow:1px 1px 0 #000;display:flex;flex-direction:column;width:min(980px,100%);height:min(680px,100%)}
   .bar{background:var(--title);color:#fff;font-weight:bold;padding:3px 6px;display:flex;justify-content:space-between;align-items:center;margin:2px}
   .bar small{font-weight:normal}
+  .barright{display:flex;align-items:center;gap:8px}
+  .docbtn{display:inline-flex;align-items:center;justify-content:center;background:var(--face);border:2px solid;border-color:var(--hi) var(--dark) var(--dark) var(--hi);padding:2px 5px;line-height:0}
+  .docbtn:active{border-color:var(--dark) var(--hi) var(--hi) var(--dark)}
+  .docbtn:focus-visible{outline:1px dotted #fff;outline-offset:2px}
   .inset{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:var(--log)}
   button,input{font:inherit}
   button{background:var(--face);border:2px solid;border-color:var(--hi) var(--dark) var(--dark) var(--hi);padding:3px 12px;cursor:pointer;color:#000}
   button:active{border-color:var(--dark) var(--hi) var(--hi) var(--dark);padding:4px 11px 2px 13px}
   button:focus-visible,input:focus-visible{outline:1px dotted #000;outline-offset:-4px}
   input[type=text]{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:#fff;padding:3px 5px;min-width:0}
-  .login{margin:auto;width:min(340px,92%)}
+  .login{margin:auto;width:min(440px,94%)}
   .login .body{padding:14px;display:grid;gap:10px}
-  .login label{display:grid;gap:4px}
   .hint{color:#333;font-size:12px;line-height:1.4}
+  .row{display:flex;gap:4px}
+  .row input{flex:1;width:100%}
   #app{display:none;flex:1;min-height:0;flex-direction:column;padding:4px;gap:4px}
-  .main{flex:1;min-height:0;display:grid;grid-template-columns:170px 1fr 150px;gap:4px}
+  .main{flex:1;min-height:0;display:grid;grid-template-columns:190px 1fr 150px;gap:4px}
   .col{display:flex;flex-direction:column;min-height:0;gap:4px}
   .col h3{margin:0;font-size:12px;padding:2px 4px}
   .list{flex:1;overflow:auto;padding:2px;font-family:var(--mono);font-size:13px}
   .list div{padding:1px 4px;cursor:default;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #rooms div{cursor:pointer}
-  #rooms div:hover{background:#dde}
-  #rooms div.cur{background:var(--title);color:#fff}
-  .join{display:flex;gap:4px}
-  .join input{flex:1;width:100%}
-  .opt{font-size:12px;display:flex;gap:4px;align-items:center}
+  .rooms div{cursor:pointer;white-space:normal;padding:3px 4px}
+  .rooms div:hover{background:#dde}
+  .rooms div.cur{background:var(--title);color:#fff}
+  .rooms small{display:block;font-family:var(--ui);font-size:11px;opacity:.75}
+  .on{color:var(--on)} .cur .on{color:#7CFC00}
   #log{flex:1;min-height:0;overflow:auto;padding:4px 6px;font:13px/1.45 var(--mono);overflow-wrap:anywhere}
   #log .t{color:var(--sys)}
   #log .s{color:var(--sys);font-style:italic}
-  #log .me{color:#800080}
+  #log .day{color:var(--sys);text-align:center;margin:8px 0 4px;font-size:12px}
   #topic{padding:3px 6px;font-weight:bold}
+  #topic small{font-weight:normal;color:#444;margin-left:6px}
   .send{display:flex;gap:4px}
   .send input{flex:1}
   .status{font-size:12px;padding:2px 4px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);display:flex;justify-content:space-between;gap:8px}
@@ -54,6 +59,7 @@
     .main{grid-template-columns:1fr;grid-template-rows:auto 1fr}
     .side,.users{display:none}
     .side.open{display:flex}
+    #topic small{display:block;margin:0}
     #menu{display:inline-block}
   }
   @media (min-width:721px){#menu{display:none}}
@@ -62,23 +68,37 @@
 <body>
 
 <div class="win" id="win">
-  <div class="bar"><span>Chat Clásico</span><small id="who"></small></div>
+  <div class="bar">
+    <span>Chat Clásico</span>
+    <span class="barright">
+      <small id="who"></small>
+      <a class="docbtn" href="editor.html" target="_blank" rel="noopener" title="Editor de documentos" aria-label="Abrir el editor de documentos">
+        <svg width="14" height="17" viewBox="0 0 14 17" aria-hidden="true" focusable="false">
+          <path d="M1.5 .5h7l4 4v12h-11z" fill="#fff" stroke="#000"/>
+          <path d="M8.5 .5v4h4" fill="#c0c0c0" stroke="#000"/>
+          <path d="M3.5 7.5h7M3.5 9.5h7M3.5 11.5h7M3.5 13.5h4" stroke="#000080" fill="none"/>
+        </svg>
+      </a>
+    </span>
+  </div>
 
   <!-- Lobby -->
   <div class="login" id="login">
     <div class="win" style="height:auto;width:100%;box-shadow:none">
-      <div class="bar"><span>Lobby: salas creadas</span></div>
+      <div class="bar"><span>Lobby: salas</span></div>
       <div class="body">
         <div>Toca una sala para entrar</div>
-        <div class="inset list" id="rooms0" style="height:200px"></div>
-        <div class="hint" id="lst"></div>
-        <div style="display:flex;gap:4px">
-          <input type="text" id="room0" maxlength="30" placeholder="Nombre de una sala nueva" autocomplete="off" style="flex:1">
+        <div class="inset list rooms" id="rooms0" style="height:220px"></div>
+        <div class="row">
+          <input type="text" id="room0" maxlength="30" placeholder="Nombre de una sala nueva" autocomplete="off">
           <button id="enter">Crear</button>
         </div>
         <div class="hint" id="exists"></div>
-        <label class="opt"><input type="checkbox" id="hidden0"> Sala oculta (no aparece en la lista)</label>
-        <div class="hint">Sin cuenta ni contraseña. Los mensajes no se guardan: solo los ven quienes están conectados.</div>
+        <div class="row">
+          <button id="export0" type="button">Descargar JSON</button>
+          <button id="seed" type="button" hidden>Cargar datos de prueba</button>
+        </div>
+        <div class="hint" id="lst">Cargando…</div>
       </div>
     </div>
   </div>
@@ -87,10 +107,10 @@
   <div class="modal" id="ask">
     <div class="win" style="height:auto;width:min(320px,92%)">
       <div class="bar"><span>¿Cómo te llamas?</span></div>
-      <div class="login body" style="margin:0;width:auto;padding:14px;display:grid;gap:10px">
+      <div class="body" style="padding:14px;display:grid;gap:10px">
         <div>Vas a entrar a <b id="askroom"></b></div>
         <input type="text" id="nick" maxlength="20" placeholder="Tu nombre o alias" autocomplete="off">
-        <div style="display:flex;gap:6px;justify-content:flex-end">
+        <div class="row" style="justify-content:flex-end">
           <button id="askok">Entrar</button>
           <button id="askno" type="button">Cancelar</button>
         </div>
@@ -104,20 +124,20 @@
       <div class="col side" id="side">
         <button id="back" type="button">← Volver al lobby</button>
         <h3>Salas</h3>
-        <div class="inset list" id="rooms"></div>
-        <div class="join">
+        <div class="inset list rooms" id="rooms"></div>
+        <div class="row">
           <input type="text" id="newroom" maxlength="30" placeholder="Nueva sala" autocomplete="off">
           <button id="go">Ir</button>
         </div>
         <div class="hint" id="exists2"></div>
-        <label class="opt"><input type="checkbox" id="hidden"> Sala oculta (no aparece en la lista)</label>
+        <button id="export" type="button">Descargar JSON</button>
       </div>
       <div class="col">
         <div class="inset" id="topic"></div>
         <div class="inset" id="log" aria-live="polite"></div>
       </div>
       <div class="col users">
-        <h3>En la sala</h3>
+        <h3>Participantes</h3>
         <div class="inset list" id="users"></div>
       </div>
     </div>
@@ -126,252 +146,408 @@
       <input type="text" id="msg" maxlength="500" placeholder="Escribe un mensaje… (/ayuda para comandos)" autocomplete="off">
       <button type="submit">Enviar</button>
     </form>
-    <div class="status"><span id="st">Conectando…</span><span id="cnt"></span></div>
+    <div class="status"><span id="st">Cargando…</span><span id="cnt"></span></div>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script type="module">
-/* ---- Configuración ---- */
-const NS = 'chatclasico-v1';   // cambia esto para tener tu propia “red” de salas
-const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];  // brokers MQTT públicos (se usa el primero que conecte)
-const TTL = 90000;             // ms sin señales de vida para dar a alguien por desconectado
+<script>
+/* ================= Configuración ================= */
+// URL de tu Firebase Realtime Database, sin "/" al final. Ejemplo:
+//   'https://mi-chat-default-rtdb.firebaseio.com'
+// Déjala vacía para el MODO DEMOSTRACIÓN (los datos viven solo en este navegador).
+const DB_URL = '';
+const SEED_URL = 'chats.json';   // datos de prueba para cargar en una base vacía
+const POLL_MS = 3000;            // cada cuánto se consultan salas, presencia y mensajes nuevos
+const BEAT_MS = 20000;           // cada cuánto avisas que sigues en la sala
+const PRESENCE_TTL = 90000;      // sin avisar por este tiempo = ya no está conectado
+const HISTORY = 300;             // mensajes que se cargan al abrir una sala
 
 const $ = id => document.getElementById(id);
 const store = { get(k){ try{return localStorage.getItem(k)}catch{return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch{} } };
 const rnd = () => Math.random().toString(36).slice(2,10);
-const ME = (() => { try{ let v = sessionStorage.getItem('cid'); if(!v){ v = rnd(); sessionStorage.setItem('cid', v); } return v; }catch{ return rnd(); } })();
-const PT = `${NS}/p/${ME}`;                    // mi tema de presencia
-const msgTopic = r => `${NS}/m/${r}`;          // tema de mensajes de una sala
+const CID = (() => { try{ let v = sessionStorage.getItem('cc-cid'); if(!v){ v = rnd(); sessionStorage.setItem('cc-cid', v); } return v; }catch{ return rnd(); } })();
+const demo = !DB_URL;
 
-let nick = '', current = null, hidden = false;
-let client = null, bi = 0, failures = 0, everConnected = false;
-const pres = new Map();   // id -> {n, r, h, ts, seen}  (otras personas conectadas)
-
-const cleanNick = s => (s||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
+/* ================= Utilidades ================= */
+const pad = n => String(n).padStart(2,'0');
+function isoLocal(d){
+  const o = -d.getTimezoneOffset(), sg = o >= 0 ? '+' : '-', a = Math.abs(o);
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sg}${pad(Math.floor(a/60))}:${pad(a%60)}`;
+}
+const ms = s => Date.parse(s);
+const fmtDate = (t, o) => new Date(t).toLocaleDateString('es-CO', o);
+const fmtTime = t => new Date(t).toLocaleTimeString('es-CO', { hour:'2-digit', minute:'2-digit', hour12:false });
+const fmtTimeS = t => new Date(t).toLocaleTimeString('es-CO', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+const fmtShort = t => `${fmtDate(t,{day:'2-digit',month:'2-digit'})} ${fmtTime(t)}`;
+const cleanNick = s => (typeof s === 'string' ? s : '').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
 const cleanRoom = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
                         .replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
-const hhmm = () => new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
 const color = n => { let h=0; for(const c of n) h=(h*31+c.charCodeAt(0))>>>0; return `hsl(${h%360} 70% 30%)`; };
-
-/* ---------- Registro de mensajes ---------- */
-function line(node){
-  const log = $('log'), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
-  log.appendChild(node);
-  if(stick) log.scrollTop = log.scrollHeight;
-}
 function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
-function sys(text){ const d=el('div','s'); d.append(el('span','t',`[${hhmm()}] `), `*** ${text}`); line(d); }
-function chat(who, text, isMe){
-  const d = el('div', isMe?'me':'');
-  d.append(el('span','t',`[${hhmm()}] `));
-  if(isMe){ d.append(`* ${who} ${text}`); }
-  else { const n = el('b',null,`<${who}>`); n.style.color = color(who); d.append(n, ' ', text); }
-  line(d);
+const mkey = m => `${m.Usuario}|${ms(m.Enviado_el)}|${m.Mensaje}`;
+const pushKey = () => '-P' + Date.now().toString(36).padStart(9,'0') + Math.random().toString(36).slice(2,6);
+
+/* ================= Datos: formato ================= */
+// Estructura en la base (todo es JSON):
+//   salas/<id>    = { Sala, Creado_en, Activa, Ultima_actividad }
+//   chats/<id>/<clave> = { Usuario, Enviado_el, Mensaje }
+//   presencia/<id>/<cid> = { Usuario, ts }      (quién está conectado ahora)
+// El botón "Descargar JSON" los une en:  [ { Sala, Creado_en, Activa, Chat:[ {Usuario, Enviado_el, Mensaje} ] } ]
+const normMsg = v => (v && typeof v === 'object' && typeof v.Mensaje === 'string' && v.Mensaje.trim() && !isNaN(ms(v.Enviado_el)))
+  ? { Usuario: cleanNick(v.Usuario) || 'anónimo', Enviado_el: String(v.Enviado_el), Mensaje: v.Mensaje.slice(0,500) } : null;
+function metaOf(id, v){
+  if(!v || typeof v !== 'object') return null;
+  return { id, Sala: (typeof v.Sala === 'string' && v.Sala) ? v.Sala : id,
+           Creado_en: isNaN(ms(v.Creado_en)) ? '1970-01-01T00:00:00Z' : String(v.Creado_en),
+           Activa: v.Activa === true,
+           Ultima_actividad: isNaN(ms(v.Ultima_actividad)) ? null : String(v.Ultima_actividad) };
+}
+function normalize(raw){   // lee un chats.json (lista de salas con Chat)
+  const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.salas) ? raw.salas : []);
+  const out = [];
+  for(const r of arr){
+    if(!r || typeof r.Sala !== 'string' || !cleanRoom(r.Sala)) continue;
+    out.push({ Sala: r.Sala.trim(), Creado_en: isNaN(ms(r.Creado_en)) ? null : String(r.Creado_en),
+               Chat: (Array.isArray(r.Chat) ? r.Chat : []).map(normMsg).filter(Boolean) });
+  }
+  return out;
+}
+function seedTree(rooms){   // chats.json -> estructura de la base
+  const t = { salas: {}, chats: {} };
+  for(const r of rooms){
+    const id = cleanRoom(r.Sala), chat = [...r.Chat].sort((a,b) => ms(a.Enviado_el) - ms(b.Enviado_el));
+    const created = r.Creado_en || (chat[0] && chat[0].Enviado_el) || isoLocal(new Date());
+    t.salas[id] = { Sala: id, Creado_en: created, Activa: false, Ultima_actividad: chat.length ? chat[chat.length-1].Enviado_el : created };
+    if(chat.length){ t.chats[id] = {}; chat.forEach((m,i) => { t.chats[id]['-0' + String(i).padStart(8,'0')] = m; }); }
+  }
+  return t;
 }
 
-/* ---------- Presencia, usuarios y salas ---------- */
-function usersIn(room){ return [...pres.values()].filter(p => p.r === room); }
-function roomCount(name){ return usersIn(name).filter(p => !p.h).length; }
+/* ================= Acceso a la base ================= */
+// Firebase Realtime Database por REST (cada ruta termina en .json)
+const httpDb = {
+  url(path, o){
+    const u = `${DB_URL.replace(/\/+$/,'')}/${path}.json`, q = [];
+    if(o && o.startAt != null) q.push('orderBy=' + encodeURIComponent('"$key"'), 'startAt=' + encodeURIComponent(JSON.stringify(o.startAt)));
+    else if(o && o.limitToLast) q.push('orderBy=' + encodeURIComponent('"$key"'), 'limitToLast=' + o.limitToLast);
+    return q.length ? `${u}?${q.join('&')}` : u;
+  },
+  async call(method, path, body, o, extra){
+    const res = await fetch(this.url(path, o), Object.assign({ method, body: body === undefined ? undefined : JSON.stringify(body) }, extra));
+    if(!res.ok){ let msg = ''; try{ msg = (await res.json()).error; }catch{} throw new Error(msg || `HTTP ${res.status}`); }
+    return res.status === 204 ? null : res.json();
+  },
+  get(path, o){ return this.call('GET', path, undefined, o); },
+  put(path, v){ return this.call('PUT', path, v); },
+  post(path, v){ return this.call('POST', path, v); },
+  del(path, extra){ return this.call('DELETE', path, undefined, undefined, extra); }
+};
+// Modo demostración: la misma interfaz, guardada en localStorage (se comparte entre pestañas del mismo navegador)
+const memDb = {
+  KEY: 'chatclasico-demo-db-v1',
+  load(){ try{ return JSON.parse(store.get(this.KEY)) || {}; }catch{ return {}; } },
+  parts: p => p.split('/').filter(Boolean),
+  read(t, path){ let n = t; for(const k of this.parts(path)){ if(n == null || typeof n !== 'object') return null; n = n[k]; } return n === undefined ? null : n; },
+  write(t, path, v){
+    const ks = this.parts(path), last = ks.pop(); let n = t;
+    for(const k of ks){ if(n[k] == null || typeof n[k] !== 'object') n[k] = {}; n = n[k]; }
+    if(v === null) delete n[last]; else n[last] = v;
+    this.prune(t);
+  },
+  prune(n){   // como Firebase: los nodos vacíos desaparecen
+    for(const k of Object.keys(n)){
+      if(n[k] && typeof n[k] === 'object'){ this.prune(n[k]); if(!Object.keys(n[k]).length) delete n[k]; }
+    }
+  },
+  resolve(v){ if(v && typeof v === 'object'){ if(v['.sv']) return Date.now(); for(const k in v) v[k] = this.resolve(v[k]); } return v; },
+  async get(path, o){
+    let d = this.read(this.load(), path);
+    if(d && typeof d === 'object' && o){
+      let ks = Object.keys(d).sort();
+      if(o.startAt != null) ks = ks.filter(k => k >= o.startAt); else if(o.limitToLast) ks = ks.slice(-o.limitToLast);
+      d = Object.fromEntries(ks.map(k => [k, d[k]]));
+    }
+    return (d && typeof d === 'object' && !Object.keys(d).length) ? null : d;
+  },
+  async put(path, v){ const t = this.load(); this.write(t, path, this.resolve(JSON.parse(JSON.stringify(v)))); store.set(this.KEY, JSON.stringify(t)); return v; },
+  async post(path, v){ const k = pushKey(); await this.put(`${path}/${k}`, v); return { name: k }; },
+  async del(path){ const t = this.load(); this.write(t, path, null); store.set(this.KEY, JSON.stringify(t)); return null; }
+};
+const db = demo ? memDb : httpDb;
+const SV = { '.sv': 'timestamp' };   // hora del servidor
 
+/* ================= Estado ================= */
+let nick = '', current = null, rooms = [], pres = {};
+const msgs = new Map();     // sala -> Map(clave -> mensaje)
+const lastKey = {};         // sala -> última clave leída (para pedir solo lo nuevo)
+const loaded = new Set();   // salas cuyos mensajes ya se leyeron
+let lastOk = null, loadErr = '', flashText = '', renderedKey = '', polling = false, again = false, asking = null, ready = null;
+const healing = {};
+
+const fresh = p => p && typeof p.ts === 'number' && Date.now() - p.ts < PRESENCE_TTL;
+const online = id => Object.values(pres[id] || {}).filter(fresh);
+const activeCount = id => online(id).length;
+const activity = r => Math.max(ms(r.Creado_en) || 0, ms(r.Ultima_actividad) || 0);
+const findRoom = n => rooms.find(r => r.id === cleanRoom(n));
+const sortedRooms = () => [...rooms].sort((a,b) => (activeCount(b.id) > 0) - (activeCount(a.id) > 0) || activity(b) - activity(a) || a.Sala.localeCompare(b.Sala,'es'));
+const entries = id => [...(msgs.get(id) || new Map())].sort((a,b) => ms(a[1].Enviado_el) - ms(b[1].Enviado_el) || (a[0] < b[0] ? -1 : 1));
+
+/* ================= Sincronización ================= */
+async function pullMessages(id){
+  const m = msgs.get(id) || new Map(); msgs.set(id, m);
+  const data = (await db.get(`chats/${id}`, lastKey[id] ? { startAt: lastKey[id] } : { limitToLast: HISTORY })) || {};
+  const ks = Object.keys(data).sort();
+  for(const k of ks){ const mm = normMsg(data[k]); if(mm) m.set(k, mm); }
+  if(ks.length && ks[ks.length-1] > (lastKey[id] || '')) lastKey[id] = ks[ks.length-1];
+  const real = new Set(); for(const [k,v] of m) if(!k.startsWith('tmp-')) real.add(mkey(v));
+  for(const [k,v] of [...m]) if(k.startsWith('tmp-') && real.has(mkey(v))) m.delete(k);   // ya llegó con su clave real
+  loaded.add(id);
+}
+async function poll(){
+  if(polling){ again = true; return; }
+  polling = true;
+  try{
+    const [s, p] = await Promise.all([db.get('salas'), db.get('presencia')]);
+    rooms = Object.entries(s || {}).map(([id, v]) => metaOf(id, v)).filter(Boolean);
+    pres = p || {};
+    if(current) await pullMessages(current);
+    lastOk = new Date(); loadErr = '';
+  }catch(e){ loadErr = e.message || String(e); }
+  polling = false;
+  applyData(); healActiva();
+  if(again){ again = false; poll(); }
+}
+function healActiva(){   // mantiene "Activa" en la base igual a "hay alguien conectado ahora"
+  if(loadErr) return;
+  for(const r of rooms){
+    const want = activeCount(r.id) > 0;
+    if(r.Activa !== want && Date.now() - (healing[r.id] || 0) > 15000){
+      healing[r.id] = Date.now(); db.put(`salas/${r.id}/Activa`, want).catch(e => console.warn('Activa:', e.message));
+    }
+  }
+}
+function beat(){ if(current && nick) db.put(`presencia/${current}/${CID}`, { Usuario: nick, ts: SV }).catch(e => console.warn('presencia:', e.message)); }
+function leavePresence(keepalive){
+  if(!current) return;
+  const path = `presencia/${current}/${CID}`;
+  try{ demo ? memDb.del(path) : httpDb.del(path, keepalive ? { keepalive: true } : undefined).catch(() => {}); }catch{}
+}
+
+/* ================= Pantalla ================= */
+let flashTimer = null;
+function flash(t, secs = 5){ flashText = t; renderStatus(); clearTimeout(flashTimer); flashTimer = setTimeout(() => { flashText = ''; renderStatus(); }, secs * 1000); }
+function renderStatus(){
+  const t = demo ? 'Modo demostración: los datos solo viven en este navegador. Configura DB_URL para usar Firebase.'
+          : loadErr ? `Sin conexión con la base de datos: ${loadErr}`
+          : lastOk ? `Conectado · actualizado ${fmtTimeS(lastOk)}` : 'Conectando…';
+  $('st').textContent = flashText || t; $('lst').textContent = t;
+  $('seed').hidden = !(!demo && lastOk && !loadErr && !rooms.length);
+}
+function renderTopic(){
+  const r = findRoom(current); if(!r) return;
+  const on = activeCount(r.id) > 0, t = el('span', null, `#${r.Sala}`);
+  const s = el('small', null, `${on ? '● activa' : '○ inactiva'} · creada el ${fmtShort(ms(r.Creado_en))}`); if(on) s.classList.add('on');
+  t.append(s); $('topic').replaceChildren(t);
+}
 function renderUsers(){
   const box = $('users'); box.replaceChildren();
   if(!current){ $('cnt').textContent = ''; return; }
-  const names = [nick, ...usersIn(current).map(p => p.n)].sort((a,b)=>a.localeCompare(b,'es'));
-  names.forEach(n=>{ const d=el('div',null,n); d.style.color=color(n); if(n===nick) d.style.fontWeight='bold'; $('users').append(d); });
-  $('cnt').textContent = `${names.length} en la sala`;
+  const onl = new Set(online(current).map(p => cleanNick(p.Usuario)).filter(Boolean)); onl.add(nick);
+  const ents = entries(current), names = new Set([...ents.map(e => e[1].Usuario), ...onl]);
+  [...names].sort((a,b) => a.localeCompare(b,'es')).forEach(n => {
+    const d = el('div', null, `${onl.has(n) ? '● ' : '  '}${n}`); d.style.color = color(n); if(n === nick) d.style.fontWeight = 'bold'; box.append(d);
+  });
+  $('cnt').textContent = `${ents.length} mensaje${ents.length===1?'':'s'} · ${onl.size} conectado${onl.size===1?'':'s'}`;
 }
 function hint(inputId, hintId){
   const r = cleanRoom($(inputId).value), h = $(hintId);
   if(!r){ h.textContent = ''; return; }
-  const n = roomCount(r) + (r === current && !hidden ? 1 : 0);
-  h.textContent = n > 0
-    ? `#${r} ya existe (${n} conectado${n>1?'s':''}). Entrarás a esa sala.`
-    : `#${r} no aparece activa: se creará al entrar.`;
+  const ex = findRoom(r);
+  h.textContent = ex ? `#${ex.Sala} ya existe (${activeCount(ex.id) > 0 ? 'activa' : 'inactiva'}). Entrarás a esa sala.` : `#${r} es nueva: se creará al entrar.`;
 }
 const updateHints = () => { hint('room0','exists'); hint('newroom','exists2'); };
 function renderRooms(){
-  const counts = new Map();
-  for(const p of pres.values()) if(!p.h) counts.set(p.r,(counts.get(p.r)||0)+1);
-  if(current && !hidden) counts.set(current,(counts.get(current)||0)+1);
-  if(!counts.has('general')) counts.set('general',0);
-  const sorted = [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   for(const [boxId, inLobby] of [['rooms',false],['rooms0',true]]){
     const box = $(boxId); box.replaceChildren();
-    sorted.forEach(([r,n])=>{
-      const d = el('div', !inLobby && r===current ? 'cur' : '', `#${r} (${n})`);
-      d.title = `Entrar a #${r}`;
-      d.onclick = () => inLobby ? ask(r, false) : enter(r);
+    sortedRooms().forEach(r => {
+      const n = activeCount(r.id), d = el('div', !inLobby && r.id === current ? 'cur' : '');
+      const dot = el('span', n ? 'on' : '', n ? '● ' : '○ ');
+      const last = r.Ultima_actividad ? `última actividad ${fmtShort(ms(r.Ultima_actividad))}` : 'sin actividad';
+      d.append(dot, el('b', null, `#${r.Sala}`), el('small', null, `${n ? `Activa · ${n} conectado${n>1?'s':''}` : 'Inactiva'} · ${last}`));
+      d.title = `Entrar a #${r.Sala}`;
+      d.onclick = () => inLobby ? ask(r.id) : enter(r.id);
       box.append(d);
     });
+    if(!rooms.length) box.append(el('div', null, lastOk ? 'No hay salas todavía. Crea la primera abajo.' : 'Cargando…'));
   }
   updateHints();
 }
-function notify(old, d){
+function renderLog(force){
   if(!current) return;
-  const was = old && old.r === current, is = d && d.r === current;
-  if(!was && is) sys(`${d.n} entró a la sala`);
-  else if(was && !is) sys(`${old.n} salió de la sala`);
-  else if(was && is && old.n !== d.n) sys(`${old.n} ahora es ${d.n}`);
+  const ents = entries(current), last = ents[ents.length-1];
+  const key = `${current}|${ents.length}|${last ? last[0] : ''}|${loaded.has(current)}`;
+  if(!force && key === renderedKey) return;
+  renderedKey = key;
+  const log = $('log'), stick = force || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.replaceChildren();
+  if(!loaded.has(current)) log.append(el('div', 's', '*** Cargando mensajes…'));
+  else if(!ents.length) log.append(el('div', 's', '*** Sala vacía. Escribe el primer mensaje.'));
+  let day = '';
+  for(const [, m] of ents){
+    const t = ms(m.Enviado_el), dk = fmtDate(t, { year:'numeric', month:'numeric', day:'numeric' });
+    if(dk !== day){ day = dk; log.append(el('div', 'day', `— ${fmtDate(t, { weekday:'long', day:'numeric', month:'long', year:'numeric' })} —`)); }
+    const d = el('div'); d.append(el('span', 't', `[${fmtTime(t)}] `));
+    const n = el('b', null, `<${m.Usuario}>`); n.style.color = color(m.Usuario);
+    d.append(n, ' ', m.Mensaje); log.append(d);
+  }
+  if(stick) log.scrollTop = log.scrollHeight;
 }
-function onPresence(id, buf){
-  if(id === ME) return;
-  const txt = buf.toString(), old = pres.get(id);
-  let d = null;
-  if(txt){ try{ d = JSON.parse(txt); }catch{} }
-  if(d && (typeof d.ts !== 'number' || Date.now() - d.ts > TTL)) d = null;       // señal vieja: ignorar
-  if(d){ d = { n: cleanNick(d.n) || 'anónimo', r: cleanRoom(d.r), h: !!d.h, ts: d.ts, seen: Date.now() }; if(!d.r) d = null; }
-  d ? pres.set(id, d) : pres.delete(id);
-  notify(old, d); renderUsers(); renderRooms();
-}
-function presence(){
-  if(!client || !client.connected) return;
-  client.publish(PT, current ? JSON.stringify({ n: nick, r: current, h: hidden ? 1 : 0, ts: Date.now() }) : '', { retain: true });
-}
-setInterval(presence, 25000);
-setInterval(() => {                                   // quitar a quien dejó de dar señales
-  let changed = false;
-  for(const [id, p] of pres) if(Date.now() - p.seen > TTL){ pres.delete(id); notify(p, null); changed = true; }
-  if(changed){ renderUsers(); renderRooms(); }
-}, 15000);
+function applyData(){ renderRooms(); renderTopic(); renderLog(false); renderUsers(); renderStatus(); }
 
-/* ---------- Conexión al broker ---------- */
-function setStatus(){
-  const ok = client && client.connected;
-  const t = ok ? 'Conectado al servidor. Los mensajes no se guardan.' : (everConnected ? 'Sin conexión, reconectando…' : 'Conectando al servidor…');
-  $('st').textContent = t; $('lst').textContent = ok ? '' : t;
-}
-function connect(){
-  if(!window.mqtt){ $('lst').textContent = 'No se pudo cargar la librería de conexión. Revisa tu internet.'; return; }
-  const url = BROKERS[bi % BROKERS.length];
-  client = window.mqtt.connect(url, {
-    clientId: `cc-${ME}`, clean: true, keepalive: 30, connectTimeout: 8000, reconnectPeriod: 3000,
-    will: { topic: PT, payload: '', retain: true, qos: 0 }
-  });
-  const mine = client;
-  client.on('connect', () => {
-    failures = 0; everConnected = true; setStatus();
-    mine.subscribe(`${NS}/p/+`);
-    if(current) mine.subscribe(msgTopic(current));
-    presence();
-  });
-  client.on('close', () => {
-    setStatus();
-    if(!everConnected && ++failures >= 2 && BROKERS.length > 1){   // el servidor no responde: probar el siguiente
-      mine.end(true); bi++; failures = 0; connect();
-    }
-  });
-  client.on('message', (topic, buf) => {
-    const parts = topic.split('/');
-    if(parts[1] === 'p'){ onPresence(parts[2], buf); return; }
-    if(parts[1] === 'm' && parts[2] === current){
-      let d; try{ d = JSON.parse(buf.toString()); }catch{ return; }
-      if(!d || d.c === ME) return;                                     // ignorar mis propios mensajes
-      const text = String(d.t || '').slice(0, 500);
-      if(text) chat(cleanNick(d.n) || 'anónimo', text, !!d.me);
-    }
-  });
-}
-
-/* ---------- Salas ---------- */
-function enter(name){
-  name = cleanRoom(name);
-  if(!name){ sys('Nombre de sala no válido. Usa letras, números, - o _.'); return; }
-  if(name === current) return;
-  if(current && client) client.unsubscribe(msgTopic(current));
-  $('log').replaceChildren();
-  current = name; hidden = $('hidden').checked;
-  history.replaceState(null,'','#'+name);
-  $('topic').textContent = `#${name}`;
-  $('who').textContent = nick;
-  document.title = `#${name} · Chat Clásico`;
+/* ================= Salas y mensajes ================= */
+function enter(id){
+  if(current && current !== id) leavePresence();
+  current = id; renderedKey = '';
+  const r = findRoom(id);
+  history.replaceState(null, '', '#' + encodeURIComponent(id));
+  $('who').textContent = nick; document.title = `#${r ? r.Sala : id} · Chat Clásico`;
   $('side').classList.remove('open');
-  if(client && client.connected) client.subscribe(msgTopic(name));
-  const ex = usersIn(name).length;
-  sys(ex > 0
-    ? `Entraste a #${name}, una sala que ya existía (${ex} persona${ex>1?'s':''} conectada${ex>1?'s':''}).`
-    : `Creaste #${name}. Comparte el nombre de la sala (o este enlace) para invitar a otros.`);
-  setStatus(); presence(); renderUsers(); renderRooms();
-  $('msg').focus();
+  applyData();
+  beat(); db.put(`salas/${id}/Activa`, true).catch(() => {});
+  poll(); $('msg').focus();
+}
+async function createRoom(name){
+  const id = cleanRoom(name); if(!id) return null;
+  try{
+    if(!(await db.get(`salas/${id}`))){
+      const now = isoLocal(new Date()), meta = { Sala: id, Creado_en: now, Activa: false, Ultima_actividad: now };
+      await db.put(`salas/${id}`, meta);
+      if(!findRoom(id)) rooms.push(metaOf(id, meta));
+    }
+    return id;
+  }catch(e){ flash('No se pudo crear la sala: ' + e.message, 8); return null; }
 }
 function backToLobby(){
-  if(current && client) client.unsubscribe(msgTopic(current));
-  current = null; hidden = false; $('hidden').checked = false;
-  presence();
+  leavePresence(); current = null; renderedKey = '';
   $('app').style.display = 'none'; $('login').style.display = '';
   $('who').textContent = ''; document.title = 'Chat Clásico';
   history.replaceState(null, '', location.pathname);
-  renderRooms();
+  renderRooms(); renderStatus(); poll();
 }
-
-/* ---------- Envío y comandos ---------- */
+async function send(text){
+  const id = current; if(!id) return;
+  const m = { Usuario: nick, Enviado_el: isoLocal(new Date()), Mensaje: text };
+  const mm = msgs.get(id) || new Map(); msgs.set(id, mm);
+  const tmp = 'tmp-' + rnd(); mm.set(tmp, m); renderLog(true); renderUsers();       // se ve al instante
+  try{
+    const r = await db.post(`chats/${id}`, m);
+    mm.delete(tmp); mm.set(r.name, m);
+  }catch(e){
+    mm.delete(tmp); renderLog(true); renderUsers();
+    if(!$('msg').value) $('msg').value = text;
+    return flash('No se pudo enviar el mensaje: ' + e.message, 8);
+  }
+  db.put(`salas/${id}/Ultima_actividad`, m.Enviado_el).catch(() => {});
+  db.put(`salas/${id}/Activa`, true).catch(() => {});
+  poll();
+}
 function submit(text){
   text = text.trim(); if(!text) return;
   if(text[0] === '/'){
     const [cmd, ...rest] = text.slice(1).split(' '), arg = rest.join(' ').trim();
     switch(cmd.toLowerCase()){
-      case 'nick': { const n = cleanNick(arg); if(!n) return sys('Uso: /nick NuevoAlias');
-        const old = nick; nick = n; store.set('nick', n); $('who').textContent = n;
-        sys(`Ahora eres ${n} (antes ${old})`); presence(); renderUsers(); return; }
-      case 'me':   if(!arg) return sys('Uso: /me hace algo'); return send(arg, true);
-      case 'join': case 'sala': return enter(arg);
+      case 'nick': { const n = cleanNick(arg); if(!n) return flash('Uso: /nick NuevoAlias');
+        const old = nick; nick = n; store.set('nick', n); $('who').textContent = n; beat(); renderUsers(); return flash(`Ahora eres ${n} (antes ${old})`); }
+      case 'join': case 'sala': return (async () => { const r = findRoom(arg) || (await createRoom(arg) && findRoom(arg)); r ? enter(r.id) : flash('Nombre de sala no válido.'); })();
       case 'lobby': return backToLobby();
-      case 'ayuda': case 'help':
-        sys('Comandos: /nick alias · /me acción · /join sala · /lobby · /ayuda'); return;
-      default: return sys(`Comando desconocido: /${cmd}. Escribe /ayuda`);
+      case 'descargar': case 'exportar': return exportJson();
+      case 'ayuda': case 'help': return flash('Comandos: /nick alias · /join sala · /lobby · /descargar · /ayuda', 9);
+      default: return flash(`Comando desconocido: /${cmd}. Escribe /ayuda`);
     }
   }
-  send(text, false);
-}
-function send(text, me){
-  if(!client || !client.connected){ sys('Sin conexión con el servidor: el mensaje no se envió.'); return; }
-  client.publish(msgTopic(current), JSON.stringify({ c: ME, n: nick, t: text, me: me ? 1 : 0 }));
-  chat(nick, text, me);
+  send(text);
 }
 
-/* ---------- Eventos ---------- */
-let pending = null;
-function ask(r, hide){
-  pending = { r, hide };
-  $('askroom').textContent = '#' + r;
-  $('nick').value = nick || store.get('nick') || '';
-  $('ask').style.display = 'flex';
-  $('nick').focus(); $('nick').select();
+/* ================= Descargar JSON / datos de prueba ================= */
+async function exportJson(){
+  try{
+    const [s, c] = await Promise.all([db.get('salas'), db.get('chats')]);
+    const out = Object.entries(s || {}).map(([id, v]) => metaOf(id, v)).filter(Boolean)
+      .sort((a,b) => ms(a.Creado_en) - ms(b.Creado_en))
+      .map(r => ({ Sala: r.Sala, Creado_en: r.Creado_en, Activa: activeCount(r.id) > 0,
+        Chat: Object.entries((c || {})[r.id] || {}).map(([k,v]) => [k, normMsg(v)]).filter(x => x[1])
+          .sort((a,b) => ms(a[1].Enviado_el) - ms(b[1].Enviado_el) || (a[0] < b[0] ? -1 : 1)).map(x => x[1]) }));
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'chats.json';
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    flash('Se descargó chats.json con las conversaciones actuales.', 6);
+  }catch(e){ flash('No se pudo descargar: ' + e.message, 8); }
 }
-function confirmNick(){
+async function seedDb(){
+  try{
+    const res = await fetch(SEED_URL, { cache: 'no-store' }); if(!res.ok) throw new Error(`HTTP ${res.status} al leer ${SEED_URL}`);
+    const t = seedTree(normalize(await res.json()));
+    for(const id of Object.keys(t.salas)){ await db.put(`salas/${id}`, t.salas[id]); if(t.chats[id]) await db.put(`chats/${id}`, t.chats[id]); }
+    flash('Datos de prueba cargados.'); poll();
+  }catch(e){ flash('No se pudieron cargar los datos de prueba: ' + e.message, 8); }
+}
+async function demoInit(){
+  if(store.get(memDb.KEY)) return;
+  try{
+    const res = await fetch(SEED_URL, { cache: 'no-store' }); if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    store.set(memDb.KEY, JSON.stringify(seedTree(normalize(await res.json()))));
+  }catch(e){ store.set(memDb.KEY, '{}'); flash(`No se pudo leer ${SEED_URL} (${e.message}). Abre la página desde un servidor, no con doble clic.`, 12); }
+}
+
+/* ================= Eventos ================= */
+function ask(id){
+  asking = id;
+  $('askroom').textContent = '#' + ((findRoom(id) || {}).Sala || id);
+  $('nick').value = nick || store.get('nick') || '';
+  $('ask').style.display = 'flex'; $('nick').focus(); $('nick').select();
+}
+async function confirmNick(){
   const n = cleanNick($('nick').value);
   if(!n){ $('nick').focus(); return; }
   nick = n; store.set('nick', n);
+  const target = asking; asking = null;
   $('ask').style.display = 'none'; $('login').style.display = 'none'; $('app').style.display = 'flex';
-  $('hidden').checked = pending.hide;
-  const r = pending.r; pending = null;
-  enter(r);
+  await ready;                                                  // espera la primera lectura antes de decidir si la sala es nueva
+  const id = findRoom(target) ? findRoom(target).id : await createRoom(target);
+  id ? enter(id) : backToLobby();
 }
 function create(){
-  const r = cleanRoom($('room0').value);
-  if(!r){ $('room0').focus(); return; }
-  $('room0').value = '';
-  ask(r, $('hidden0').checked);
+  const id = cleanRoom($('room0').value);
+  if(!id){ $('room0').focus(); return; }
+  $('room0').value = ''; updateHints(); ask(id);
 }
 $('enter').onclick = create;
-$('room0').addEventListener('keydown', e => { if(e.key==='Enter') create(); });
+$('room0').addEventListener('keydown', e => { if(e.key === 'Enter') create(); });
 $('askok').onclick = confirmNick;
-$('askno').onclick = () => { pending = null; $('ask').style.display = 'none'; };
-$('nick').addEventListener('keydown', e => { if(e.key==='Enter') confirmNick(); if(e.key==='Escape') $('askno').click(); });
+$('askno').onclick = () => { asking = null; $('ask').style.display = 'none'; };
+$('nick').addEventListener('keydown', e => { if(e.key === 'Enter') confirmNick(); if(e.key === 'Escape') $('askno').click(); });
 $('back').onclick = backToLobby;
-$('go').onclick = () => { const v = $('newroom').value; $('newroom').value=''; enter(v); };
-$('newroom').addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); $('go').click(); } });
-$('hidden').onchange = () => { hidden = $('hidden').checked; presence(); renderRooms(); };
-$('form').onsubmit = e => { e.preventDefault(); submit($('msg').value); $('msg').value=''; };
+$('go').onclick = async () => {
+  const v = $('newroom').value; $('newroom').value = ''; updateHints();
+  const id = findRoom(v) ? findRoom(v).id : await createRoom(v);
+  id ? enter(id) : flash('Nombre de sala no válido.');
+};
+$('newroom').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('go').click(); } });
+$('form').onsubmit = e => { e.preventDefault(); const v = $('msg').value; $('msg').value = ''; submit(v); };
 $('menu').onclick = () => $('side').classList.toggle('open');
-window.addEventListener('hashchange', () => { const r = cleanRoom(location.hash.slice(1)); if(r && nick) enter(r); });
-window.addEventListener('pagehide', () => { try{ if(client && client.connected) client.publish(PT, '', { retain: true }); }catch{} });
+$('export').onclick = exportJson; $('export0').onclick = exportJson; $('seed').onclick = seedDb;
 ['room0','newroom'].forEach(id => $(id).addEventListener('input', updateHints));
+window.addEventListener('hashchange', () => { let r; try{ r = decodeURIComponent(location.hash.slice(1)); }catch{ return; } if(r && nick && findRoom(r)) enter(findRoom(r).id); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ beat(); poll(); } });
+window.addEventListener('pagehide', () => leavePresence(true));
+setInterval(() => { if(!document.hidden) poll(); }, POLL_MS);
+setInterval(() => { if(!document.hidden) beat(); }, BEAT_MS);
 
-// Inicio
-const h0 = cleanRoom(location.hash.slice(1));
-connect(); setStatus(); renderRooms();
-if(h0) ask(h0, false);
+/* ================= Inicio ================= */
+renderRooms(); renderStatus();
+ready = (demo ? demoInit() : Promise.resolve()).then(poll);
+let h0 = ''; try{ h0 = decodeURIComponent(location.hash.slice(1)); }catch{}
+if(h0) ready.then(() => { const id = cleanRoom(h0); if(id) ask(id); });
 </script>
 </body>
 </html>

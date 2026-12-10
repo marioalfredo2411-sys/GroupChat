@@ -1,0 +1,47 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "salas": {
+      ".read": true,
+      "$sala": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['Sala', 'Creado_en'])",
+        "Sala":             { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30" },
+        "Creado_en":        { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "Activa":           { ".write": true, ".validate": "newData.isBoolean()" },
+        "Ultima_actividad": { ".write": true, ".validate": "newData.isString() && newData.val().length <= 40" },
+        "$otro":            { ".validate": false }
+      }
+    },
+
+    "chats": {
+      ".read": true,
+      "$sala": {
+        ".write": "!data.exists()",
+        "$mensaje": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['Usuario', 'Enviado_el', 'Mensaje'])",
+          "Usuario":    { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+          "Enviado_el": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "Mensaje":    { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500" },
+          "$otro":      { ".validate": false }
+        }
+      }
+    },
+
+    "presencia": {
+      ".read": true,
+      "$sala": {
+        "$cid": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['Usuario', 'ts'])",
+          "Usuario": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "ts":      { ".validate": "newData.isNumber()" },
+          "$otro":   { ".validate": false }
+        }
+      }
+    }
+  }
+}

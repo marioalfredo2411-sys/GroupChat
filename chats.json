@@ -1,0 +1,141 @@
+[
+  {
+    "Sala": "general",
+    "Creado_en": "2026-11-24T08:00:00-05:00",
+    "Activa": false,
+    "Chat": [
+      {
+        "Usuario": "Ana",
+        "Enviado_el": "2026-11-24T08:05:00-05:00",
+        "Mensaje": "Buenos días a todos, abro la sala para coordinar la semana."
+      },
+      {
+        "Usuario": "Beto",
+        "Enviado_el": "2026-11-24T08:12:00-05:00",
+        "Mensaje": "Buenos días Ana. ¿Ya revisaron el listado de entregas de hoy?"
+      },
+      {
+        "Usuario": "Carlos",
+        "Enviado_el": "2026-11-24T08:20:00-05:00",
+        "Mensaje": "Yo lo reviso ahora, me faltan dos rutas por confirmar."
+      },
+      {
+        "Usuario": "Carlos",
+        "Enviado_el": "2026-11-25T07:50:00-05:00",
+        "Mensaje": "Rutas confirmadas, las subo hoy mismo."
+      },
+      {
+        "Usuario": "Ana",
+        "Enviado_el": "2026-11-24T08:31:00-05:00",
+        "Mensaje": "Perfecto, avísame cuando estén las dos rutas."
+      },
+      {
+        "Usuario": "Beto",
+        "Enviado_el": "2026-11-24T09:02:00-05:00",
+        "Mensaje": "Ya salió el primer camión."
+      },
+      {
+        "Usuario": "Ana",
+        "Enviado_el": "2026-11-25T08:03:00-05:00",
+        "Mensaje": "Gracias Carlos. Beto, ¿cómo vamos con el camión de ayer?"
+      },
+      {
+        "Usuario": "Ana",
+        "Enviado_el": "2026-11-27T16:45:00-05:00",
+        "Mensaje": "Anotado. Los espero a las 10 para empezar."
+      },
+      {
+        "Usuario": "Beto",
+        "Enviado_el": "2026-11-25T08:15:00-05:00",
+        "Mensaje": "Entregó todo completo, sin novedades."
+      },
+      {
+        "Usuario": "Carlos",
+        "Enviado_el": "2026-11-27T16:40:00-05:00",
+        "Mensaje": "Recuerden que mañana cerramos inventario a las 12."
+      }
+    ]
+  },
+  {
+    "Sala": "inventario",
+    "Creado_en": "2026-11-25T10:00:00-05:00",
+    "Activa": true,
+    "Chat": [
+      {
+        "Usuario": "Diana",
+        "Enviado_el": "2026-11-25T10:10:00-05:00",
+        "Mensaje": "Creé esta sala para llevar el conteo del inventario."
+      },
+      {
+        "Usuario": "Esteban",
+        "Enviado_el": "2026-11-25T10:18:00-05:00",
+        "Mensaje": "Perfecto. ¿Cuenta por bodega o por producto?"
+      },
+      {
+        "Usuario": "Ana",
+        "Enviado_el": "2026-11-25T10:40:00-05:00",
+        "Mensaje": "Yo tomo la bodega 1 y 2."
+      },
+      {
+        "Usuario": "Diana",
+        "Enviado_el": "2026-11-25T10:25:00-05:00",
+        "Mensaje": "Por bodega, así nos repartimos el trabajo."
+      },
+      {
+        "Usuario": "Esteban",
+        "Enviado_el": "2026-11-26T09:00:00-05:00",
+        "Mensaje": "Bodega 3 lista: 142 cajas contadas."
+      },
+      {
+        "Usuario": "Ana",
+        "Enviado_el": "2026-11-26T14:05:00-05:00",
+        "Mensaje": "Bodega 1 y 2 terminadas. Faltan diferencias por revisar."
+      },
+      {
+        "Usuario": "Diana",
+        "Enviado_el": "2026-11-26T09:30:00-05:00",
+        "Mensaje": "Excelente, la anoto en la hoja."
+      },
+      {
+        "Usuario": "Esteban",
+        "Enviado_el": "2026-11-28T08:20:00-05:00",
+        "Mensaje": "Revisé las diferencias: son 3 cajas mal etiquetadas."
+      }
+    ]
+  },
+  {
+    "Sala": "soporte",
+    "Creado_en": "2026-11-26T11:00:00-05:00",
+    "Activa": false,
+    "Chat": [
+      {
+        "Usuario": "Beto",
+        "Enviado_el": "2026-11-26T11:05:00-05:00",
+        "Mensaje": "¿Alguien sabe cómo reiniciar la clave del sistema?"
+      },
+      {
+        "Usuario": "Carlos",
+        "Enviado_el": "2026-11-26T11:12:00-05:00",
+        "Mensaje": "Escribe al administrador, él lo hace en un minuto."
+      }
+    ]
+  },
+  {
+    "Sala": "ideas",
+    "Creado_en": "2026-11-27T15:00:00-05:00",
+    "Activa": false,
+    "Chat": [
+      {
+        "Usuario": "Diana",
+        "Enviado_el": "2026-11-27T15:10:00-05:00",
+        "Mensaje": "Idea: una hoja compartida para ver las entregas en tiempo real."
+      }
+    ]
+  },
+  {
+    "Sala": "pruebas",
+    "Creado_en": "2026-11-28T09:00:00-05:00",
+    "Activa": false,
+    "Chat": []
+  }
+]

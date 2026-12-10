@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Editor de documentos</title>
+<style>
+  :root{
+    --desk:#008080; --face:#c0c0c0; --hi:#ffffff; --lo:#808080; --dark:#404040;
+    --title:#000080; --text:#000; --sys:#7a7a7a; --ok:#006400; --bad:#a00000;
+    --ui:Tahoma,"MS Sans Serif",Verdana,sans-serif;
+    --mono:"Courier New",Courier,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--desk);font:13px var(--ui);color:var(--text);display:flex;align-items:center;justify-content:center;padding:8px}
+  .win{background:var(--face);border:2px solid;border-color:var(--hi) var(--dark) var(--dark) var(--hi);box-shadow:1px 1px 0 #000;display:flex;flex-direction:column;width:min(1000px,100%);height:min(720px,100%)}
+  .bar{background:var(--title);color:#fff;font-weight:bold;padding:3px 6px;display:flex;justify-content:space-between;align-items:center;margin:2px;gap:8px}
+  .bar .right{display:flex;gap:6px;align-items:center;font-weight:normal}
+  .inset{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:#fff}
+  button,input,textarea{font:inherit}
+  button,.btn{background:var(--face);border:2px solid;border-color:var(--hi) var(--dark) var(--dark) var(--hi);padding:3px 12px;cursor:pointer;color:#000;text-decoration:none;display:inline-block}
+  button:active,.btn:active{border-color:var(--dark) var(--hi) var(--hi) var(--dark);padding:4px 11px 2px 13px}
+  button:disabled{color:var(--lo);cursor:default}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+  input[type=text],input[type=password]{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:#fff;padding:3px 5px;min-width:0;width:100%}
+  .toolbar{display:flex;gap:4px;align-items:center;padding:4px;flex-wrap:wrap}
+  .toolbar #docname{font-weight:bold;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .main{flex:1;min-height:0;display:grid;grid-template-columns:200px 1fr;gap:4px;padding:0 4px 4px}
+  .col{display:flex;flex-direction:column;min-height:0;gap:4px}
+  .col h3{margin:0;font-size:12px;padding:2px 4px}
+  .list{flex:1;overflow:auto;padding:2px;font-family:var(--mono);font-size:13px}
+  .list div{padding:3px 4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .list div:hover{background:#dde}
+  .list div.cur{background:var(--title);color:#fff}
+  .list small{display:block;font:11px var(--ui);opacity:.7}
+  #ta{flex:1;min-height:0;resize:none;padding:8px;font:14px/1.5 var(--mono);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);background:#fff;color:#000}
+  #ta:disabled{background:#e8e8e8}
+  .hint{color:#333;font-size:12px;line-height:1.4}
+  .warn{margin:0 4px 4px;padding:6px 8px;background:#ffffe1;border:1px solid #000;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .warn[hidden]{display:none}
+  .status{font-size:12px;padding:2px 4px;margin:0 4px 4px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);display:flex;justify-content:space-between;gap:8px}
+  .status .ok{color:var(--ok)} .status .bad{color:var(--bad);font-weight:bold}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:10;padding:8px}
+  .modal .win{height:auto;max-height:100%;overflow:auto;width:min(460px,100%)}
+  .body{padding:12px;display:grid;gap:8px}
+  .body label{display:grid;gap:3px}
+  .row{display:flex;gap:4px;align-items:center}
+  .row.end{justify-content:flex-end}
+  .msg{min-height:1.2em}
+  @media (max-width:720px){
+    body{padding:0}
+    .win{height:100%}
+    .main{grid-template-columns:1fr}
+    .side{display:none}
+    .side.open{display:flex;position:absolute;left:6px;right:6px;top:92px;bottom:60px;z-index:5;background:var(--face);border:2px solid var(--dark);padding:4px}
+    #menu{display:inline-block}
+  }
+  @media (min-width:721px){#menu{display:none}}
+</style>
+</head>
+<body>
+
+<div class="win">
+  <div class="bar">
+    <span>Editor de documentos</span>
+    <span class="right"><a class="btn" href="index.html" id="chatlink">← Chat</a><button id="cfgbtn" type="button">Configuración</button></span>
+  </div>
+
+  <div class="toolbar">
+    <button id="menu" type="button">Documentos</button>
+    <button id="new" type="button">Nuevo</button>
+    <button id="reload" type="button">Recargar lista</button>
+    <span id="docname"></span>
+  </div>
+
+  <div class="warn" id="conflict" hidden>
+    <span id="conflictmsg"></span>
+    <button id="keepmine" type="button">Guardar mi versión</button>
+    <button id="takeremote" type="button">Cargar la de GitHub</button>
+  </div>
+
+  <div class="main">
+    <div class="col side" id="side">
+      <h3>Documentos</h3>
+      <div class="inset list" id="docs"></div>
+      <div class="hint" id="repoinfo"></div>
+    </div>
+    <textarea id="ta" disabled spellcheck="true" placeholder="Elige un documento de la lista o crea uno nuevo."></textarea>
+  </div>
+
+  <div class="status"><span id="st">Sin configurar</span><span id="cnt"></span></div>
+</div>
+
+<!-- Configuración -->
+<div class="modal" id="cfg">
+  <div class="win">
+    <div class="bar"><span>Configuración de GitHub</span></div>
+    <div class="body">
+      <div class="hint">Para guardar solo hace falta un <b>token de GitHub</b> que se pide una vez y se queda <b>solo en este dispositivo</b>. Créalo en <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>: en <i>Repository access</i> elige <i>Only select repositories</i> y marca este repositorio; en <i>Permissions → Repository permissions</i> pon <b>Contents: Read and write</b>.</div>
+      <label>Usuario u organización <input type="text" id="c_owner" autocomplete="off"></label>
+      <label>Repositorio <input type="text" id="c_repo" autocomplete="off"></label>
+      <div class="row">
+        <label style="flex:1">Rama <input type="text" id="c_branch" autocomplete="off"></label>
+        <label style="flex:1">Carpeta <input type="text" id="c_folder" autocomplete="off"></label>
+      </div>
+      <label>Token <input type="password" id="c_token" autocomplete="off" placeholder="github_pat_…"></label>
+      <label class="row"><input type="checkbox" id="c_remember" checked> Recordar el token en este dispositivo</label>
+      <div class="hint">La rama <b>documentos</b> se crea sola la primera vez. Así los guardados automáticos no vuelven a publicar tu sitio en cada cambio.</div>
+      <div class="msg hint" id="c_msg"></div>
+      <div class="row end"><button id="c_ok" type="button">Guardar y probar</button><button id="c_cancel" type="button">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Nuevo documento -->
+<div class="modal" id="newdoc">
+  <div class="win" style="width:min(340px,100%)">
+    <div class="bar"><span>Nuevo documento</span></div>
+    <div class="body">
+      <label>Nombre <input type="text" id="n_name" maxlength="60" placeholder="notas.txt" autocomplete="off"></label>
+      <div class="hint">Si no escribes extensión se usará <b>.txt</b> (también puedes usar <b>.md</b>).</div>
+      <div class="msg hint" id="n_msg"></div>
+      <div class="row end"><button id="n_ok" type="button">Crear</button><button id="n_cancel" type="button">Cancelar</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= Configuración ================= */
+const AUTOSAVE_MS = 3000;     // se guarda cuando dejas de escribir este tiempo
+const MAXWAIT_MS  = 30000;    // y como mucho cada este tiempo si escribes sin parar
+const REMOTE_MS   = 60000;    // cada cuánto se revisa si el documento cambió en GitHub
+const MAX_BYTES   = 900000;   // la API de GitHub entrega contenido de hasta 1 MB
+const API = 'https://api.github.com';
+
+const $ = id => document.getElementById(id);
+const CFG_KEY = 'cc-editor-cfg', TOKEN_KEY = 'cc-editor-token';
+const ls = { get(k){ try{return localStorage.getItem(k)}catch{return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch{} }, del(k){ try{localStorage.removeItem(k)}catch{} } };
+const ss = { get(k){ try{return sessionStorage.getItem(k)}catch{return null} }, set(k,v){ try{sessionStorage.setItem(k,v)}catch{} }, del(k){ try{sessionStorage.removeItem(k)}catch{} } };
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+const pad = n => String(n).padStart(2,'0');
+const hms = d => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const stamp = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${hms(d)}`;
+
+/* ================= Estado ================= */
+let cfg = null;                    // { owner, repo, branch, folder, token }
+let cur = null;                    // { name, path, sha, base }  documento abierto (base = último texto guardado/cargado)
+let docs = [];                     // lista de archivos de la carpeta
+let dirty = false, saving = false, resave = false, branchReady = false, remoteTimer = null;
+let tSave = null, tMax = null, tRetry = null, lastSavedAt = null, errMsg = '', info = '';
+let conflict = null;               // { sha, text } versión remota cuando hay choque
+
+/* ================= GitHub ================= */
+const seg = p => p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+const repoPath = () => `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+const contentsPath = p => `${repoPath()}/contents${p ? '/' + seg(p) : ''}`;
+async function gh(method, path, body, keepalive){
+  const res = await fetch(API + path, {
+    method, cache: 'no-store', keepalive: !!keepalive,
+    headers: Object.assign({ Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, body ? { 'Content-Type': 'application/json' } : {}),
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let data = null; try{ data = await res.json(); }catch{}
+  if(!res.ok){ const e = new Error((data && data.message) || `HTTP ${res.status}`); e.status = res.status; throw e; }
+  return data;
+}
+function friendly(e){
+  if(e.status === 401) return 'El token no es válido o venció. Créalo de nuevo en Configuración.';
+  if(e.status === 403) return 'GitHub rechazó la operación (permisos o límite de uso). Revisa que el token tenga "Contents: Read and write" en este repositorio.';
+  if(e.status === 404) return 'No se encontró el repositorio o el token no tiene acceso a él. Revisa usuario, repositorio y permisos en Configuración.';
+  if(e instanceof TypeError) return 'Sin conexión con GitHub.';
+  return e.message || String(e);
+}
+function b64(s){ const bytes = new TextEncoder().encode(s); let bin = ''; for(let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); }
+function unb64(b){ const bin = atob(String(b).replace(/\s/g, '')); return new TextDecoder('utf-8').decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+async function ensureBranch(){
+  if(branchReady) return;
+  try{ await gh('GET', `${repoPath()}/branches/${encodeURIComponent(cfg.branch)}`); branchReady = true; return; }
+  catch(e){ if(e.status !== 404) throw e; }
+  const repo = await gh('GET', repoPath());
+  let ref; try{ ref = await gh('GET', `${repoPath()}/git/ref/heads/${encodeURIComponent(repo.default_branch)}`); }
+  catch(e){ if(e.status === 404 || e.status === 409) throw new Error('El repositorio está vacío: crea primero un commit (por ejemplo un README).'); throw e; }
+  try{ await gh('POST', `${repoPath()}/git/refs`, { ref: `refs/heads/${cfg.branch}`, sha: ref.object.sha }); }
+  catch(e){ if(!(e.status === 422 && /exist/i.test(e.message))) throw e; }   // otra pestaña ya la creó
+  branchReady = true;
+}
+async function readFile(path){
+  const d = await gh('GET', `${contentsPath(path)}?ref=${encodeURIComponent(cfg.branch)}`);
+  if(d.encoding !== 'base64') throw new Error('El documento es demasiado grande para este editor (más de 1 MB).');
+  return { sha: d.sha, text: unb64(d.content || '') };
+}
+async function listDocs(){
+  try{
+    const d = await gh('GET', `${contentsPath(cfg.folder)}?ref=${encodeURIComponent(cfg.branch)}`);
+    docs = (Array.isArray(d) ? d : []).filter(x => x.type === 'file' && /\.(txt|md)$/i.test(x.name)).map(x => ({ name: x.name, path: x.path, size: x.size })).sort((a,b) => a.name.localeCompare(b.name, 'es'));
+  }catch(e){ if(e.status === 404) docs = []; else throw e; }
+}
+
+/* ================= Pantalla ================= */
+function setErr(m){ errMsg = m || ''; renderStatus(); }
+function renderStatus(){
+  const st = $('st'); st.className = ''; let t;
+  if(!cfg){ t = 'Sin configurar: abre Configuración y pon tu token de GitHub.'; }
+  else if(!cur){ t = info || 'Elige un documento o crea uno nuevo.'; }
+  else if(errMsg){ t = '✖ ' + errMsg; st.className = 'bad'; }
+  else if(saving){ t = 'Guardando en GitHub…'; }
+  else if(conflict){ t = '⚠ Conflicto: el documento cambió en GitHub.'; st.className = 'bad'; }
+  else if(dirty){ t = '● Cambios sin guardar… (se guardan solos)'; }
+  else if(lastSavedAt){ t = `✔ Guardado en GitHub a las ${hms(lastSavedAt)}`; st.className = 'ok'; }
+  else { t = info || 'Documento abierto.'; }
+  st.textContent = t;
+  const n = $('ta').value.length; $('cnt').textContent = cur ? `${n} caracteres` : '';
+  $('docname').textContent = cur ? cur.name : '';
+  $('conflict').hidden = !conflict;
+}
+function renderDocs(){
+  const box = $('docs'); box.replaceChildren();
+  if(!cfg){ $('repoinfo').textContent = ''; return; }
+  $('repoinfo').textContent = `${cfg.owner}/${cfg.repo} · rama ${cfg.branch} · carpeta ${cfg.folder || '(raíz)'}`;
+  const list = docs.slice(); if(cur && !list.some(d => d.name === cur.name)) list.push({ name: cur.name, path: cur.path, size: 0, nuevo: true });
+  list.sort((a,b) => a.name.localeCompare(b.name, 'es'));
+  if(!list.length) box.append(el('div', null, 'Aún no hay documentos.'));
+  list.forEach(d => {
+    const r = el('div', cur && cur.name === d.name ? 'cur' : '', d.name);
+    r.append(el('small', null, d.nuevo ? 'nuevo (sin guardar)' : `${d.size} bytes`));
+    r.onclick = () => { $('side').classList.remove('open'); openDoc(d.name); };
+    box.append(r);
+  });
+}
+
+/* ================= Guardado automático ================= */
+function onInput(){
+  if(!cur) return;
+  dirty = ($('ta').value !== cur.base); errMsg = ''; renderStatus();
+  clearTimeout(tSave); clearTimeout(tRetry);
+  if(!dirty){ clearTimeout(tMax); tMax = null; return; }
+  tSave = setTimeout(() => saveNow(), AUTOSAVE_MS);
+  if(!tMax) tMax = setTimeout(() => saveNow(), MAXWAIT_MS);
+}
+async function saveNow(keepalive){
+  clearTimeout(tSave); clearTimeout(tMax); tMax = null;
+  if(!cur || !cfg) return;
+  if(saving){ resave = true; return; }
+  const doc = cur, text = $('ta').value;
+  if(text === doc.base && doc.sha) { dirty = false; renderStatus(); return; }
+  if(new TextEncoder().encode(text).length > MAX_BYTES){ setErr('El documento supera 900 KB; divídelo en varios.'); return; }
+  saving = true; errMsg = ''; renderStatus();
+  try{
+    await ensureBranch();
+    const body = { message: `Autoguardado: ${doc.name} (${stamp(new Date())})`, content: b64(text), branch: cfg.branch };
+    if(doc.sha) body.sha = doc.sha;
+    const r = await gh('PUT', contentsPath(doc.path), body, keepalive && body.content.length < 50000);
+    doc.sha = r.content.sha; doc.base = text; lastSavedAt = new Date();
+    if(cur === doc) dirty = ($('ta').value !== doc.base);
+    if(!docs.some(d => d.name === doc.name)){ await listDocs().catch(() => {}); renderDocs(); }
+  }catch(e){
+    if(e.status === 409 || (e.status === 422 && /sha/i.test(e.message))) await onConflict(doc, text);
+    else { setErr(friendly(e)); clearTimeout(tRetry); tRetry = setTimeout(() => saveNow(), 10000); }   // reintenta solo
+  }finally{ saving = false; }
+  renderStatus();
+  if(resave || (dirty && !conflict && !errMsg)){ resave = false; if(dirty && !conflict && !errMsg){ clearTimeout(tSave); tSave = setTimeout(() => saveNow(), 500); } }
+}
+async function onConflict(doc, mine){
+  try{
+    const remote = await readFile(doc.path);
+    if(remote.text === mine){ doc.sha = remote.sha; doc.base = mine; lastSavedAt = new Date(); dirty = false; conflict = null; return; }
+    if(remote.text === doc.base){ doc.sha = remote.sha; clearTimeout(tSave); tSave = setTimeout(() => saveNow(), 100); return; }   // solo cambió el sha, no el texto
+    conflict = { sha: remote.sha, text: remote.text };
+    $('conflictmsg').textContent = `"${doc.name}" cambió en GitHub desde que lo abriste (otro dispositivo u otra persona).`;
+  }catch(e){ setErr(friendly(e)); }
+}
+$('keepmine').onclick = () => { if(!conflict || !cur) return; cur.sha = conflict.sha; conflict = null; renderStatus(); saveNow(); };
+$('takeremote').onclick = () => { if(!conflict || !cur) return; $('ta').value = conflict.text; cur.base = conflict.text; cur.sha = conflict.sha; conflict = null; dirty = false; lastSavedAt = new Date(); renderStatus(); };
+
+/* ================= Documentos ================= */
+async function openDoc(name){
+  if(cur && cur.name === name) return;
+  if(dirty) await saveNow();
+  if(dirty && !confirm('No se pudieron guardar los últimos cambios. ¿Abrir otro documento y descartarlos?')) return;
+  try{
+    info = 'Abriendo…'; renderStatus();
+    const path = cfg.folder ? `${cfg.folder}/${name}` : name, f = await readFile(path);
+    cur = { name, path, sha: f.sha, base: f.text }; conflict = null; errMsg = ''; dirty = false; lastSavedAt = null; info = '';
+    $('ta').value = f.text; $('ta').disabled = false; $('ta').focus();
+    history.replaceState(null, '', '#' + encodeURIComponent(name));
+  }catch(e){ info = ''; setErr(friendly(e)); }
+  renderDocs(); renderStatus();
+}
+function newDoc(name){
+  cur = { name, path: cfg.folder ? `${cfg.folder}/${name}` : name, sha: null, base: '' };
+  conflict = null; errMsg = ''; dirty = false; lastSavedAt = null; info = 'Documento nuevo: se guardará solo cuando escribas.';
+  $('ta').value = ''; $('ta').disabled = false; $('ta').focus();
+  history.replaceState(null, '', '#' + encodeURIComponent(name));
+  renderDocs(); renderStatus();
+}
+async function refreshList(){
+  if(!cfg) return;
+  try{ await listDocs(); errMsg = ''; }catch(e){ setErr(friendly(e)); }
+  renderDocs(); renderStatus();
+}
+async function checkRemote(){
+  if(!cfg || !cur || !cur.sha || dirty || saving || conflict) return;
+  try{
+    const f = await readFile(cur.path);
+    if(f.sha !== cur.sha && !dirty && !saving){ cur.sha = f.sha; cur.base = f.text; $('ta').value = f.text; info = 'Se cargó una versión más nueva desde GitHub.'; renderStatus(); }
+  }catch{}
+}
+
+/* ================= Configuración ================= */
+function guess(){
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i); let owner = '', repo = '';
+  if(m){ owner = m[1]; const s = location.pathname.split('/').filter(Boolean)[0]; repo = (s && !/\.html?$/i.test(s)) ? s : `${owner}.github.io`; }
+  return { owner, repo };
+}
+function loadCfg(){
+  let c = null; try{ c = JSON.parse(ls.get(CFG_KEY)); }catch{}
+  const token = ls.get(TOKEN_KEY) || ss.get(TOKEN_KEY) || '';
+  if(c && c.owner && c.repo && token) cfg = { owner: c.owner, repo: c.repo, branch: c.branch || 'documentos', folder: c.folder || '', token };
+}
+function showCfg(){
+  const g = guess(), c = cfg || JSON.parse(ls.get(CFG_KEY) || 'null') || {};
+  $('c_owner').value = c.owner || g.owner; $('c_repo').value = c.repo || g.repo;
+  $('c_branch').value = c.branch || 'documentos'; $('c_folder').value = c.folder != null ? c.folder : 'documentos';
+  $('c_token').value = ''; $('c_token').placeholder = cfg ? '(sin cambios si lo dejas vacío)' : 'github_pat_…';
+  $('c_remember').checked = !ss.get(TOKEN_KEY); $('c_msg').textContent = ''; $('c_msg').className = 'msg hint';
+  $('c_cancel').hidden = !cfg; $('cfg').style.display = 'flex'; $('c_owner').focus();
+}
+async function saveCfg(){
+  const v = id => $(id).value.trim(), m = $('c_msg'); m.className = 'msg hint';
+  const next = { owner: v('c_owner'), repo: v('c_repo'), branch: v('c_branch') || 'documentos', folder: v('c_folder').replace(/^\/+|\/+$/g, ''), token: v('c_token') || (cfg ? cfg.token : '') };
+  if(!/^[A-Za-z0-9._-]+$/.test(next.owner) || !/^[A-Za-z0-9._-]+$/.test(next.repo)){ m.textContent = 'Usuario y repositorio: solo letras, números, punto, guion y guion bajo.'; return; }
+  if(!/^[A-Za-z0-9._-]+$/.test(next.branch)){ m.textContent = 'La rama solo puede tener letras, números, punto, guion y guion bajo.'; return; }
+  if(!/^[A-Za-z0-9._\/-]*$/.test(next.folder) || next.folder.includes('..')){ m.textContent = 'Carpeta no válida.'; return; }
+  if(!next.token){ m.textContent = 'Falta el token.'; return; }
+  m.textContent = 'Probando conexión…';
+  const prev = cfg; cfg = next;
+  try{
+    const r = await gh('GET', repoPath());
+    if(r.permissions && r.permissions.push === false) throw Object.assign(new Error('El token solo puede leer este repositorio. Necesita "Contents: Read and write".'), { status: 0 });
+    ls.set(CFG_KEY, JSON.stringify({ owner: next.owner, repo: next.repo, branch: next.branch, folder: next.folder }));
+    if($('c_remember').checked){ ls.set(TOKEN_KEY, next.token); ss.del(TOKEN_KEY); } else { ss.set(TOKEN_KEY, next.token); ls.del(TOKEN_KEY); }
+    branchReady = false; cur = null; dirty = false; conflict = null; errMsg = ''; $('ta').value = ''; $('ta').disabled = true;
+    $('cfg').style.display = 'none';
+    info = r.private === false ? 'Atención: el repositorio es público; los documentos los puede leer cualquiera.' : '';
+    await refreshList(); renderStatus();
+    const h = decodeURIComponent(location.hash.slice(1)); if(h && docs.some(d => d.name === h)) openDoc(h);
+  }catch(e){ cfg = prev; m.className = 'msg hint bad'; m.textContent = e.status === 0 ? e.message : friendly(e); }
+}
+$('c_ok').onclick = saveCfg;
+$('c_cancel').onclick = () => { $('cfg').style.display = 'none'; };
+$('cfgbtn').onclick = showCfg;
+['c_owner','c_repo','c_branch','c_folder','c_token'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter') saveCfg(); }));
+
+/* ================= Nuevo documento ================= */
+function askNew(){ if(!cfg) return showCfg(); $('n_name').value = ''; $('n_msg').textContent = ''; $('newdoc').style.display = 'flex'; $('n_name').focus(); }
+async function createNew(){
+  let n = $('n_name').value.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 60);
+  if(!n || n === '.'){ $('n_msg').textContent = 'Escribe un nombre.'; return; }
+  if(!/\.(txt|md)$/i.test(n)) n += '.txt';
+  $('newdoc').style.display = 'none';
+  if(dirty) await saveNow();
+  if(docs.some(d => d.name.toLowerCase() === n.toLowerCase())) return openDoc(docs.find(d => d.name.toLowerCase() === n.toLowerCase()).name);
+  newDoc(n);
+}
+$('new').onclick = askNew; $('n_ok').onclick = createNew; $('n_cancel').onclick = () => { $('newdoc').style.display = 'none'; };
+$('n_name').addEventListener('keydown', e => { if(e.key === 'Enter') createNew(); if(e.key === 'Escape') $('n_cancel').click(); });
+$('reload').onclick = refreshList;
+$('menu').onclick = () => $('side').classList.toggle('open');
+
+/* ================= Eventos globales ================= */
+$('ta').addEventListener('input', onInput);
+$('ta').addEventListener('blur', () => { if(dirty) saveNow(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden){ if(dirty) saveNow(); } else checkRemote(); });
+window.addEventListener('pagehide', () => { if(dirty) saveNow(true); });
+window.addEventListener('beforeunload', e => { if(dirty || saving){ e.preventDefault(); e.returnValue = ''; } });
+remoteTimer = setInterval(() => { if(!document.hidden) checkRemote(); }, REMOTE_MS);
+
+/* ================= Inicio ================= */
+loadCfg(); renderDocs(); renderStatus();
+if(cfg) refreshList().then(() => { const h = decodeURIComponent(location.hash.slice(1)); if(h && docs.some(d => d.name === h)) openDoc(h); });
+else showCfg();
+</script>
+</body>
+</html>
