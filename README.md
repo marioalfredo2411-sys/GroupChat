@@ -132,3 +132,7 @@ Al inicio del script de `index.html`: `POLL_MS` (cada cuánto se actualiza), `BE
 ## Si prefieres que el JSON viva dentro del repositorio
 
 Es posible, pero requiere un pequeño servicio intermedio (por ejemplo un Cloudflare Worker) que guarde el token de GitHub en secreto y haga el `commit` de cada mensaje. Además, GitHub Pages tarda un minuto en republicar tras cada cambio, así que no sería en tiempo real.
+
+##Token
+
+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
